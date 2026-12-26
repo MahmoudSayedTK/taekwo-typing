@@ -1,0 +1,1475 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Taekwo Typing</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ["Inter", "sans-serif"],
+              mono: ['"JetBrains Mono"', "monospace"],
+            },
+          },
+        },
+      };
+    </script>
+
+    <style>
+      /* Custom Animations & Key Styling */
+      @keyframes blink-cursor {
+        0%,
+        100% {
+          border-bottom-color: #2563eb;
+          background-color: rgba(37, 99, 235, 0.14);
+        }
+        50% {
+          border-bottom-color: transparent;
+          background-color: rgba(37, 99, 235, 0.05);
+        }
+      }
+
+      .char-current {
+        border-bottom: 3px solid #2563eb;
+        animation: blink-cursor 1s ease-in-out infinite;
+        border-radius: 3px;
+      }
+
+      .dark .char-current {
+        border-bottom-color: #60a5fa;
+        background-color: rgba(96, 165, 250, 0.2);
+      }
+
+      .char-correct {
+        color: #16a34a;
+      }
+      .dark .char-correct {
+        color: #4ade80;
+      }
+
+      .char-incorrect {
+        color: #dc2626;
+        background-color: rgba(239, 68, 68, 0.18);
+        border-radius: 3px;
+        text-decoration: underline wavy #ef4444;
+      }
+      .dark .char-incorrect {
+        color: #f87171;
+        background-color: rgba(239, 68, 68, 0.28);
+      }
+
+      /* On-screen keyboard keys */
+      .kbd-key {
+        transition:
+          transform 0.08s ease,
+          box-shadow 0.08s ease,
+          background-color 0.12s ease,
+          border-color 0.12s ease;
+        user-select: none;
+      }
+
+      /* Finger Color Zones - Light Mode */
+      .f-lpinky {
+        background-color: #fee2e2;
+        border-color: #fca5a5;
+        color: #7f1d1d;
+      }
+      .f-lring {
+        background-color: #ffedd5;
+        border-color: #fdba74;
+        color: #7c2d12;
+      }
+      .f-lmiddle {
+        background-color: #fef9c3;
+        border-color: #fde047;
+        color: #713f12;
+      }
+      .f-lindex {
+        background-color: #dcfce7;
+        border-color: #86efac;
+        color: #14532d;
+      }
+      .f-thumb {
+        background-color: #e0f2fe;
+        border-color: #7dd3fc;
+        color: #0c4a6e;
+      }
+      .f-rindex {
+        background-color: #d1fae5;
+        border-color: #6ee7b7;
+        color: #064e3b;
+      }
+      .f-rmiddle {
+        background-color: #dbeafe;
+        border-color: #93c5fd;
+        color: #1e3a8a;
+      }
+      .f-rring {
+        background-color: #ede9fe;
+        border-color: #c4b5fd;
+        color: #4c1d95;
+      }
+      .f-rpinky {
+        background-color: #fce7f3;
+        border-color: #f9a8d4;
+        color: #831843;
+      }
+
+      /* Finger Color Zones - Dark Mode */
+      .dark .f-lpinky {
+        background-color: rgba(153, 27, 27, 0.32);
+        border-color: #b91c1c;
+        color: #fecaca;
+      }
+      .dark .f-lring {
+        background-color: rgba(154, 52, 18, 0.32);
+        border-color: #c2410c;
+        color: #fed7aa;
+      }
+      .dark .f-lmiddle {
+        background-color: rgba(133, 77, 14, 0.32);
+        border-color: #ca8a04;
+        color: #fef08a;
+      }
+      .dark .f-lindex {
+        background-color: rgba(22, 101, 52, 0.32);
+        border-color: #15803d;
+        color: #bbf7d0;
+      }
+      .dark .f-thumb {
+        background-color: rgba(7, 89, 133, 0.32);
+        border-color: #0284c7;
+        color: #bae6fd;
+      }
+      .dark .f-rindex {
+        background-color: rgba(6, 95, 70, 0.32);
+        border-color: #059669;
+        color: #a7f3d0;
+      }
+      .dark .f-rmiddle {
+        background-color: rgba(30, 64, 175, 0.32);
+        border-color: #2563eb;
+        color: #bfdbfe;
+      }
+      .dark .f-rring {
+        background-color: rgba(91, 33, 182, 0.32);
+        border-color: #7c3aed;
+        color: #ddd6fe;
+      }
+      .dark .f-rpinky {
+        background-color: rgba(131, 24, 67, 0.32);
+        border-color: #db2777;
+        color: #fbcfe8;
+      }
+
+      /* Next key highlight */
+      .kbd-target {
+        background-color: #2563eb !important;
+        border-color: #1d4ed8 !important;
+        color: #ffffff !important;
+        box-shadow:
+          0 0 0 3px rgba(37, 99, 235, 0.35),
+          0 4px 10px rgba(37, 99, 235, 0.3);
+        transform: translateY(-2px);
+        z-index: 10;
+      }
+
+      /* Key press feedback */
+      .kbd-press-ok {
+        background-color: #16a34a !important;
+        border-color: #15803d !important;
+        color: #ffffff !important;
+        transform: translateY(2px) scale(0.96);
+      }
+
+      .kbd-press-err {
+        background-color: #dc2626 !important;
+        border-color: #b91c1c !important;
+        color: #ffffff !important;
+        transform: translateY(2px) scale(0.96);
+      }
+
+      /* Home row tactile bump on F and J */
+      .home-bump::after {
+        content: "";
+        position: absolute;
+        bottom: 6px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 12px;
+        height: 2.5px;
+        border-radius: 2px;
+        background-color: currentColor;
+        opacity: 0.55;
+      }
+    </style>
+  </head>
+
+  <body
+    class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200"
+  >
+    <!-- ================= TOP NAVIGATION BAR ================= -->
+    <header
+      class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800"
+    >
+      <div
+        class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3"
+      >
+        <!-- Brand -->
+        <div class="flex items-center gap-3 min-w-0">
+          <div
+            class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm shrink-0"
+          >
+            <!-- Keyboard Icon -->
+            <svg
+              class="w-5 h-5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+            >
+              <rect x="2" y="5" width="20" height="14" rx="2" />
+              <path
+                d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M18 13h.01M8 15h8"
+                stroke-linecap="round"
+              />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-sm sm:text-base font-bold leading-tight truncate">
+              Taekwo Typing — by Mahmoud SaYed
+            </h1>
+            <p
+              id="navLessonName"
+              class="text-xs text-slate-500 dark:text-slate-400 truncate"
+            >
+              Lesson 1: The F and J Keys
+            </p>
+          </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            id="openLessonsBtn"
+            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 transition"
+            title="Open Lesson Map"
+          >
+            <svg
+              class="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M4 6h16M4 12h16M4 18h10"
+              />
+            </svg>
+            <span class="hidden sm:inline">Lessons</span>
+          </button>
+
+          <button
+            id="restartBtn"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 transition"
+            title="Restart current lesson"
+          >
+            <svg
+              class="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M4 4v5h5M20 12a8 8 0 11-2.34-5.66L20 9"
+              />
+            </svg>
+            <span class="hidden md:inline">Restart</span>
+          </button>
+
+          <button
+            id="themeToggleBtn"
+            class="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 transition"
+            title="Toggle Dark / Light Mode"
+            aria-label="Toggle Theme"
+          >
+            <!-- Sun icon (shown in dark mode) -->
+            <svg
+              id="sunIcon"
+              class="w-5 h-5 hidden dark:block"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+            >
+              <circle cx="12" cy="12" r="4" />
+              <path
+                stroke-linecap="round"
+                d="M12 2v2m0 16v2m10-10h-2M4 12H2m15.36-6.36l-1.41 1.41M8.05 15.95l-1.41 1.41m10.72 0l-1.41-1.41M8.05 8.05L6.64 6.64"
+              />
+            </svg>
+            <!-- Moon icon (shown in light mode) -->
+            <svg
+              id="moonIcon"
+              class="w-5 h-5 block dark:hidden"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z"
+              />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ================= MAIN WORKSPACE ================= -->
+    <main
+      class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-5 sm:py-7 flex flex-col gap-5"
+    >
+      <!-- Compact Live Stats Strip -->
+      <section
+        class="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 shadow-sm"
+      >
+        <div class="flex items-center gap-5 sm:gap-7">
+          <div class="flex items-baseline gap-1.5">
+            <span
+              class="text-xs font-semibold uppercase tracking-wider text-slate-400"
+              >WPM</span
+            >
+            <span
+              id="statWpm"
+              class="text-xl font-bold text-blue-600 dark:text-blue-400 font-mono"
+              >0</span
+            >
+          </div>
+          <div class="flex items-baseline gap-1.5">
+            <span
+              class="text-xs font-semibold uppercase tracking-wider text-slate-400"
+              >Accuracy</span
+            >
+            <span
+              id="statAcc"
+              class="text-xl font-bold text-emerald-600 dark:text-emerald-400 font-mono"
+              >100%</span
+            >
+          </div>
+          <div class="flex items-baseline gap-1.5">
+            <span
+              class="text-xs font-semibold uppercase tracking-wider text-slate-400"
+              >Time</span
+            >
+            <span
+              id="statTime"
+              class="text-xl font-bold text-slate-700 dark:text-slate-200 font-mono"
+              >0:00</span
+            >
+          </div>
+          <div class="hidden sm:flex items-baseline gap-1.5">
+            <span
+              class="text-xs font-semibold uppercase tracking-wider text-slate-400"
+              >Errors</span
+            >
+            <span
+              id="statErrors"
+              class="text-xl font-bold text-rose-600 dark:text-rose-400 font-mono"
+              >0</span
+            >
+          </div>
+        </div>
+
+        <!-- Current Finger Hint Pill -->
+        <div
+          id="fingerHint"
+          class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300 border border-blue-200/70 dark:border-blue-800"
+        >
+          <span
+            id="fingerDot"
+            class="w-2.5 h-2.5 rounded-full bg-blue-600"
+          ></span>
+          <span id="fingerText">Left Index → F</span>
+        </div>
+      </section>
+
+      <!-- Typing Area Card -->
+      <section
+        id="typingCard"
+        tabindex="0"
+        class="relative bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 focus:border-blue-500 dark:focus:border-blue-500 focus:outline-none rounded-2xl shadow-sm overflow-hidden cursor-text transition-colors"
+      >
+        <!-- Live Progress Bar -->
+        <div class="w-full h-1.5 bg-slate-100 dark:bg-slate-800">
+          <div
+            id="progressBar"
+            class="h-full bg-blue-600 transition-all duration-150"
+            style="width: 0%"
+          ></div>
+        </div>
+
+        <!-- Lesson Text Display -->
+        <div class="p-6 sm:p-8 min-h-[175px] flex items-center justify-center">
+          <div
+            id="textDisplay"
+            class="font-mono text-2xl sm:text-3xl leading-[1.75] tracking-wide text-slate-400 dark:text-slate-500 select-none break-words whitespace-pre-wrap w-full max-w-4xl"
+          ></div>
+        </div>
+
+        <!-- Focus Reminder Banner (hidden when active/started) -->
+        <div
+          id="startHintBar"
+          class="px-6 py-2.5 bg-slate-50 dark:bg-slate-800/60 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400"
+        >
+          <span
+            >Start typing to begin the lesson. Press
+            <kbd
+              class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 font-mono"
+              >Backspace</kbd
+            >
+            to fix mistakes.</span
+          >
+          <span id="lessonProgressText" class="font-mono font-medium"
+            >0 / 0</span
+          >
+        </div>
+      </section>
+
+      <!-- Interactive On-Screen QWERTY Keyboard -->
+      <section
+        class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 sm:p-5 shadow-sm overflow-x-auto"
+      >
+        <div
+          id="keyboard"
+          class="min-w-[680px] max-w-4xl mx-auto flex flex-col gap-1.5 sm:gap-2"
+        ></div>
+
+        <!-- Finger Color Legend -->
+        <div
+          class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[11px] font-medium text-slate-500 dark:text-slate-400"
+        >
+          <span class="inline-flex items-center gap-1.5"
+            ><span class="w-2.5 h-2.5 rounded-sm bg-red-300"></span>L.
+            Pinky</span
+          >
+          <span class="inline-flex items-center gap-1.5"
+            ><span class="w-2.5 h-2.5 rounded-sm bg-orange-300"></span>L.
+            Ring</span
+          >
+          <span class="inline-flex items-center gap-1.5"
+            ><span class="w-2.5 h-2.5 rounded-sm bg-yellow-300"></span>L.
+            Middle</span
+          >
+          <span class="inline-flex items-center gap-1.5"
+            ><span class="w-2.5 h-2.5 rounded-sm bg-green-300"></span>L.
+            Index</span
+          >
+          <span class="inline-flex items-center gap-1.5"
+            ><span class="w-2.5 h-2.5 rounded-sm bg-sky-300"></span>Thumbs</span
+          >
+          <span class="inline-flex items-center gap-1.5"
+            ><span class="w-2.5 h-2.5 rounded-sm bg-emerald-300"></span>R.
+            Index</span
+          >
+          <span class="inline-flex items-center gap-1.5"
+            ><span class="w-2.5 h-2.5 rounded-sm bg-blue-300"></span>R.
+            Middle</span
+          >
+          <span class="inline-flex items-center gap-1.5"
+            ><span class="w-2.5 h-2.5 rounded-sm bg-violet-300"></span>R.
+            Ring</span
+          >
+          <span class="inline-flex items-center gap-1.5"
+            ><span class="w-2.5 h-2.5 rounded-sm bg-pink-300"></span>R.
+            Pinky</span
+          >
+        </div>
+      </section>
+    </main>
+
+    <!-- ================= LESSON MAP MODAL ================= -->
+    <div
+      id="lessonModal"
+      class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4"
+    >
+      <div
+        class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl w-full max-w-4xl max-h-[88vh] flex flex-col overflow-hidden"
+      >
+        <!-- Modal Header -->
+        <div
+          class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between"
+        >
+          <div>
+            <h2 class="text-lg font-bold">Lesson Map</h2>
+            <p
+              id="overallProgressSummary"
+              class="text-xs text-slate-500 dark:text-slate-400"
+            >
+              0 of 12 lessons completed
+            </p>
+          </div>
+          <div class="flex items-center gap-3">
+            <button
+              id="resetProgressBtn"
+              class="text-xs font-medium text-rose-600 hover:text-rose-700 dark:text-rose-400 dark:hover:text-rose-300 px-2.5 py-1.5 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/40 transition"
+            >
+              Reset Progress
+            </button>
+            <button
+              id="closeLessonsBtn"
+              class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+              aria-label="Close"
+            >
+              <svg
+                class="w-5 h-5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M6 18L18 6M6 6l12 12"
+                />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Modal Body -->
+        <div id="lessonMapContent" class="p-6 overflow-y-auto space-y-6"></div>
+      </div>
+    </div>
+
+    <!-- ================= RESET CONFIRMATION MODAL (No window.confirm) ================= -->
+    <div
+      id="confirmResetModal"
+      class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4"
+    >
+      <div
+        class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl max-w-sm w-full p-6 text-center"
+      >
+        <h3 class="text-lg font-bold mb-2">Reset all progress?</h3>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mb-5">
+          This will clear all completed lessons, star ratings, and best WPM
+          records.
+        </p>
+        <div class="flex items-center justify-center gap-3">
+          <button
+            id="cancelResetBtn"
+            class="px-4 py-2 rounded-lg text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition"
+          >
+            Cancel
+          </button>
+          <button
+            id="confirmResetBtn"
+            class="px-4 py-2 rounded-lg text-sm font-medium bg-rose-600 hover:bg-rose-700 text-white transition"
+          >
+            Yes, Reset
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= RESULTS CARD MODAL ================= -->
+    <div
+      id="resultsModal"
+      class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4"
+    >
+      <div
+        class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl w-full max-w-md p-6 sm:p-8 text-center"
+      >
+        <p
+          class="text-xs font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400 mb-1"
+        >
+          Lesson Complete!
+        </p>
+        <h2 id="resultLessonTitle" class="text-xl font-bold mb-4">
+          Lesson 1: The F and J Keys
+        </h2>
+
+        <!-- Stars Display -->
+        <div
+          id="resultStars"
+          class="flex items-center justify-center gap-2 mb-6"
+        ></div>
+
+        <!-- Metrics Grid -->
+        <div class="grid grid-cols-2 gap-3 mb-6">
+          <div
+            class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-700"
+          >
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-0.5">
+              Speed
+            </p>
+            <p
+              id="resWpm"
+              class="text-2xl font-bold font-mono text-blue-600 dark:text-blue-400"
+            >
+              0 WPM
+            </p>
+          </div>
+          <div
+            class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-700"
+          >
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-0.5">
+              Accuracy
+            </p>
+            <p
+              id="resAcc"
+              class="text-2xl font-bold font-mono text-emerald-600 dark:text-emerald-400"
+            >
+              100%
+            </p>
+          </div>
+          <div
+            class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-700"
+          >
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-0.5">
+              Errors
+            </p>
+            <p
+              id="resErrors"
+              class="text-xl font-bold font-mono text-rose-600 dark:text-rose-400"
+            >
+              0
+            </p>
+          </div>
+          <div
+            class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-700"
+          >
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-0.5">
+              Time
+            </p>
+            <p
+              id="resTime"
+              class="text-xl font-bold font-mono text-slate-700 dark:text-slate-200"
+            >
+              0:00
+            </p>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex items-center justify-center gap-3">
+          <button
+            id="retryLessonBtn"
+            class="flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-100 transition"
+          >
+            Retry Lesson
+          </button>
+          <button
+            id="nextLessonBtn"
+            class="flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition"
+          >
+            Next Lesson →
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= APPLICATION LOGIC ================= -->
+    <script>
+      /**
+       * 1. STRUCTURED CURRICULUM (Modeled after Typing Jungle / Edclub)
+       */
+      const CURRICULUM = [
+        {
+          unit: "Unit 1: Home Row",
+          lessons: [
+            {
+              id: 1,
+              title: "Lesson 1: The F and J Keys",
+              text: "f j f j fj jf ff jj fff jjj fjf jfj f j fj jf ff jj",
+            },
+            {
+              id: 2,
+              title: "Lesson 2: The D and K Keys",
+              text: "d k d k dk kd df jk fjdk kdjf dd kk dfjk kjfd d k dk",
+            },
+            {
+              id: 3,
+              title: "Lesson 3: The S and L Keys",
+              text: "s l s l sl ls sd kl fs jl slf jls sld klf ss ll sdkl",
+            },
+            {
+              id: 4,
+              title: "Lesson 4: The A and ; Keys",
+              text: "a ; a ; as df jk l; asdf jkl; fdsa ;lkj a; sl dk fj",
+            },
+            {
+              id: 5,
+              title: "Lesson 5: Home Row Words",
+              text: "sad lad dad ask fall flask salad all fad lass add fall dad ask salad",
+            },
+            {
+              id: 6,
+              title: "Lesson 6: The G and H Keys",
+              text: "g h g h fg jh half glad dash flag hall flash shag lash glad half dash",
+            },
+          ],
+        },
+        {
+          unit: "Unit 2: Top Row",
+          lessons: [
+            {
+              id: 7,
+              title: "Lesson 7: The R and U Keys",
+              text: "r u r u fur jug rug far jar rush hush dusk rude sure lurk fur rug jar",
+            },
+            {
+              id: 8,
+              title: "Lesson 8: The E and I Keys",
+              text: "e i e i red lid fire side life like ride hide deer reed desk silk",
+            },
+            {
+              id: 9,
+              title: "Lesson 9: Top & Home Row Practice",
+              text: "the quick red fox jumps over the quiet desk while birds fly high",
+            },
+          ],
+        },
+        {
+          unit: "Unit 3: Bottom Row",
+          lessons: [
+            {
+              id: 10,
+              title: "Lesson 10: The V, M, C, and Comma Keys",
+              text: "vim cam mad van calm cave come, move, make, save, give, live, much",
+            },
+          ],
+        },
+        {
+          unit: "Unit 4: Full Sentences & Speed Drills",
+          lessons: [
+            {
+              id: 11,
+              title: "Lesson 11: Common English Sentences",
+              text: "Practice every single day to build steady muscle memory. Keep your eyes on the screen and let your fingers find each key naturally.",
+            },
+            {
+              id: 12,
+              title: "Lesson 12: Punctuation & Capitals",
+              text: "Typing fast is great, yet accuracy always comes first! Focus on smooth rhythm, clean posture, and steady breathing as you complete each line.",
+            },
+          ],
+        },
+      ];
+
+      const ALL_LESSONS = CURRICULUM.flatMap((u) => u.lessons);
+
+      /**
+       * 2. QWERTY KEYBOARD LAYOUT WITH FINGER ZONES
+       */
+      const FINGER_META = {
+        "f-lpinky": { label: "Left Pinky", color: "#ef4444" },
+        "f-lring": { label: "Left Ring", color: "#f97316" },
+        "f-lmiddle": { label: "Left Middle", color: "#eab308" },
+        "f-lindex": { label: "Left Index", color: "#22c55e" },
+        "f-thumb": { label: "Thumb", color: "#0ea5e9" },
+        "f-rindex": { label: "Right Index", color: "#10b981" },
+        "f-rmiddle": { label: "Right Middle", color: "#3b82f6" },
+        "f-rring": { label: "Right Ring", color: "#8b5cf6" },
+        "f-rpinky": { label: "Right Pinky", color: "#ec4899" },
+      };
+
+      const KEYBOARD_ROWS = [
+        [
+          { key: "`", shift: "~", finger: "f-lpinky" },
+          { key: "1", shift: "!", finger: "f-lpinky" },
+          { key: "2", shift: "@", finger: "f-lring" },
+          { key: "3", shift: "#", finger: "f-lmiddle" },
+          { key: "4", shift: "$", finger: "f-lindex" },
+          { key: "5", shift: "%", finger: "f-lindex" },
+          { key: "6", shift: "^", finger: "f-rindex" },
+          { key: "7", shift: "&", finger: "f-rindex" },
+          { key: "8", shift: "*", finger: "f-rmiddle" },
+          { key: "9", shift: "(", finger: "f-rring" },
+          { key: "0", shift: ")", finger: "f-rpinky" },
+          { key: "-", shift: "_", finger: "f-rpinky" },
+          { key: "=", shift: "+", finger: "f-rpinky" },
+          {
+            key: "Backspace",
+            label: "Bksp",
+            width: "flex-[1.7]",
+            finger: "f-rpinky",
+          },
+        ],
+        [
+          { key: "Tab", label: "Tab", width: "flex-[1.4]", finger: "f-lpinky" },
+          { key: "q", finger: "f-lpinky" },
+          { key: "w", finger: "f-lring" },
+          { key: "e", finger: "f-lmiddle" },
+          { key: "r", finger: "f-lindex" },
+          { key: "t", finger: "f-lindex" },
+          { key: "y", finger: "f-rindex" },
+          { key: "u", finger: "f-rindex" },
+          { key: "i", finger: "f-rmiddle" },
+          { key: "o", finger: "f-rring" },
+          { key: "p", finger: "f-rpinky" },
+          { key: "[", shift: "{", finger: "f-rpinky" },
+          { key: "]", shift: "}", finger: "f-rpinky" },
+          { key: "\\", shift: "|", width: "flex-[1.3]", finger: "f-rpinky" },
+        ],
+        [
+          {
+            key: "CapsLock",
+            label: "Caps",
+            width: "flex-[1.7]",
+            finger: "f-lpinky",
+          },
+          { key: "a", finger: "f-lpinky" },
+          { key: "s", finger: "f-lring" },
+          { key: "d", finger: "f-lmiddle" },
+          { key: "f", finger: "f-lindex", bump: true },
+          { key: "g", finger: "f-lindex" },
+          { key: "h", finger: "f-rindex" },
+          { key: "j", finger: "f-rindex", bump: true },
+          { key: "k", finger: "f-rmiddle" },
+          { key: "l", finger: "f-rring" },
+          { key: ";", shift: ":", finger: "f-rpinky" },
+          { key: "'", shift: '"', finger: "f-rpinky" },
+          {
+            key: "Enter",
+            label: "Enter",
+            width: "flex-[1.8]",
+            finger: "f-rpinky",
+          },
+        ],
+        [
+          {
+            key: "ShiftLeft",
+            label: "Shift",
+            width: "flex-[2.2]",
+            finger: "f-lpinky",
+          },
+          { key: "z", finger: "f-lpinky" },
+          { key: "x", finger: "f-lring" },
+          { key: "c", finger: "f-lmiddle" },
+          { key: "v", finger: "f-lindex" },
+          { key: "b", finger: "f-lindex" },
+          { key: "n", finger: "f-rindex" },
+          { key: "m", finger: "f-rindex" },
+          { key: ",", shift: "<", finger: "f-rmiddle" },
+          { key: ".", shift: ">", finger: "f-rring" },
+          { key: "/", shift: "?", finger: "f-rpinky" },
+          {
+            key: "ShiftRight",
+            label: "Shift",
+            width: "flex-[2.2]",
+            finger: "f-rpinky",
+          },
+        ],
+        [{ key: " ", label: "Space", width: "flex-[6]", finger: "f-thumb" }],
+      ];
+
+      /**
+       * 3. STATE & STORAGE
+       */
+      const STORAGE_KEY = "typing_jungle_clone_progress_v1";
+      const THEME_KEY = "typing_jungle_clone_theme";
+
+      let progress = loadProgress();
+      let currentLessonIndex = 0;
+      let charIndex = 0;
+      let typedHistory = []; // Array of booleans (true = correct, false = incorrect)
+      let totalKeystrokes = 0;
+      let totalErrors = 0;
+      let startTime = null;
+      let timerInterval = null;
+      let isLessonFinished = false;
+
+      // DOM References
+      const navLessonName = document.getElementById("navLessonName");
+      const textDisplay = document.getElementById("textDisplay");
+      const typingCard = document.getElementById("typingCard");
+      const progressBar = document.getElementById("progressBar");
+      const lessonProgressText = document.getElementById("lessonProgressText");
+      const statWpm = document.getElementById("statWpm");
+      const statAcc = document.getElementById("statAcc");
+      const statTime = document.getElementById("statTime");
+      const statErrors = document.getElementById("statErrors");
+      const fingerDot = document.getElementById("fingerDot");
+      const fingerText = document.getElementById("fingerText");
+      const keyboardEl = document.getElementById("keyboard");
+
+      const lessonModal = document.getElementById("lessonModal");
+      const lessonMapContent = document.getElementById("lessonMapContent");
+      const overallProgressSummary = document.getElementById(
+        "overallProgressSummary",
+      );
+      const confirmResetModal = document.getElementById("confirmResetModal");
+      const resultsModal = document.getElementById("resultsModal");
+
+      /**
+       * 4. INITIALIZATION
+       */
+      function init() {
+        initTheme();
+        buildKeyboard();
+        bindEvents();
+
+        // Resume at the first uncompleted lesson if any
+        const firstUncompleted = ALL_LESSONS.findIndex(
+          (l) => !progress[l.id]?.completed,
+        );
+        currentLessonIndex = firstUncompleted !== -1 ? firstUncompleted : 0;
+        loadLesson(currentLessonIndex);
+      }
+
+      function initTheme() {
+        const saved = localStorage.getItem(THEME_KEY);
+        if (saved === "dark") {
+          document.documentElement.classList.add("dark");
+        } else {
+          document.documentElement.classList.remove("dark");
+        }
+      }
+
+      function loadProgress() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          return raw ? JSON.parse(raw) : {};
+        } catch {
+          return {};
+        }
+      }
+
+      function saveProgress() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+      }
+
+      /**
+       * 5. KEYBOARD RENDERING & HIGHLIGHTING
+       */
+      const keyElements = new Map();
+      const charToKeyInfo = new Map();
+
+      function buildKeyboard() {
+        keyboardEl.innerHTML = "";
+        KEYBOARD_ROWS.forEach((row) => {
+          const rowEl = document.createElement("div");
+          rowEl.className = "flex gap-1.5 sm:gap-2 w-full justify-center";
+
+          row.forEach((k) => {
+            const btn = document.createElement("div");
+            btn.className = `kbd-key relative h-10 sm:h-12 ${k.width || "flex-1"} rounded-lg border-b-4 flex flex-col items-center justify-center font-mono text-xs sm:text-sm font-semibold shadow-sm ${k.finger} ${k.bump ? "home-bump" : ""}`;
+
+            if (k.shift) {
+              btn.innerHTML = `<span class="text-[10px] opacity-65 leading-none">${k.shift}</span><span class="leading-none mt-0.5">${k.key}</span>`;
+            } else {
+              btn.textContent = k.label ? k.label : k.key.toUpperCase();
+            }
+
+            btn.dataset.key = k.key.toLowerCase();
+            btn.dataset.finger = k.finger;
+            rowEl.appendChild(btn);
+
+            // Store lookup
+            keyElements.set(k.key.toLowerCase(), btn);
+            charToKeyInfo.set(k.key.toLowerCase(), {
+              el: btn,
+              finger: k.finger,
+              requiresShift: false,
+            });
+            if (k.shift) {
+              charToKeyInfo.set(k.shift, {
+                el: btn,
+                finger: k.finger,
+                requiresShift: true,
+              });
+            }
+            if (k.key.length === 1 && /[a-z]/.test(k.key)) {
+              charToKeyInfo.set(k.key.toUpperCase(), {
+                el: btn,
+                finger: k.finger,
+                requiresShift: true,
+              });
+            }
+          });
+
+          keyboardEl.appendChild(rowEl);
+        });
+      }
+
+      function updateKeyboardHighlight() {
+        // Clear previous highlights
+        document
+          .querySelectorAll(".kbd-target")
+          .forEach((el) => el.classList.remove("kbd-target"));
+
+        const lesson = ALL_LESSONS[currentLessonIndex];
+        if (!lesson || charIndex >= lesson.text.length || isLessonFinished) {
+          fingerText.textContent = "Completed!";
+          fingerDot.style.backgroundColor = "#16a34a";
+          return;
+        }
+
+        const targetChar = lesson.text[charIndex];
+        const info = charToKeyInfo.get(targetChar);
+
+        if (info) {
+          info.el.classList.add("kbd-target");
+
+          // Highlight opposite Shift key if uppercase or shifted symbol
+          if (info.requiresShift) {
+            const isLeftHandKey = info.finger.startsWith("f-l");
+            const shiftKeyName = isLeftHandKey ? "shiftright" : "shiftleft";
+            const shiftEl = keyElements.get(shiftKeyName);
+            if (shiftEl) shiftEl.classList.add("kbd-target");
+          }
+
+          const fMeta = FINGER_META[info.finger] || FINGER_META["f-thumb"];
+          const displayChar = targetChar === " " ? "Space" : targetChar;
+          const shiftNote = info.requiresShift ? " + Shift" : "";
+          fingerText.textContent = `${fMeta.label} → ${displayChar}${shiftNote}`;
+          fingerDot.style.backgroundColor = fMeta.color;
+        }
+      }
+
+      function flashKey(pressedKey, isCorrect) {
+        const lookup =
+          pressedKey === "Shift" ? "shiftleft" : pressedKey.toLowerCase();
+        const el = keyElements.get(lookup);
+        if (!el) return;
+
+        const cls = isCorrect ? "kbd-press-ok" : "kbd-press-err";
+        el.classList.add(cls);
+        setTimeout(() => el.classList.remove(cls), 140);
+      }
+
+      /**
+       * 6. LESSON LOADING & TEXT RENDERING
+       */
+      function loadLesson(index) {
+        currentLessonIndex = index;
+        const lesson = ALL_LESSONS[index];
+
+        // Reset runtime state
+        charIndex = 0;
+        typedHistory = [];
+        totalKeystrokes = 0;
+        totalErrors = 0;
+        startTime = null;
+        isLessonFinished = false;
+        stopTimer();
+
+        navLessonName.textContent = lesson.title;
+        statWpm.textContent = "0";
+        statAcc.textContent = "100%";
+        statTime.textContent = "0:00";
+        statErrors.textContent = "0";
+        progressBar.style.width = "0%";
+        lessonProgressText.textContent = `0 / ${lesson.text.length}`;
+
+        renderText();
+        updateKeyboardHighlight();
+        typingCard.focus();
+      }
+
+      function renderText() {
+        const text = ALL_LESSONS[currentLessonIndex].text;
+        let html = "";
+
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i];
+          const safeChar = ch === " " ? " " : escapeHtml(ch);
+
+          if (i < charIndex) {
+            const isOk = typedHistory[i];
+            if (ch === " " && !isOk) {
+              html += `<span class="char-incorrect">&nbsp;</span>`;
+            } else {
+              html += `<span class="${isOk ? "char-correct" : "char-incorrect"}">${safeChar}</span>`;
+            }
+          } else if (i === charIndex) {
+            const cursorChar = ch === " " ? "&nbsp;" : safeChar;
+            html += `<span class="char-current text-slate-900 dark:text-white font-semibold">${cursorChar}</span>`;
+          } else {
+            html += `<span>${safeChar}</span>`;
+          }
+        }
+
+        textDisplay.innerHTML = html;
+      }
+
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
+
+      /**
+       * 7. TYPING INPUT & TIMER
+       */
+      function startTimer() {
+        if (timerInterval) return;
+        startTime = Date.now();
+        timerInterval = setInterval(updateLiveStats, 250);
+      }
+
+      function stopTimer() {
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+      }
+
+      function formatTime(seconds) {
+        const m = Math.floor(seconds / 60);
+        const s = Math.floor(seconds % 60);
+        return `${m}:${s < 10 ? "0" : ""}${s}`;
+      }
+
+      function getMetrics() {
+        const elapsedSec = startTime
+          ? Math.max((Date.now() - startTime) / 1000, 0.5)
+          : 0;
+        const elapsedMin = elapsedSec / 60;
+        const correctCount = typedHistory.filter(Boolean).length;
+        const wpm =
+          elapsedMin > 0 ? Math.round(correctCount / 5 / elapsedMin) : 0;
+        const acc =
+          totalKeystrokes > 0
+            ? Math.max(
+                0,
+                Math.round(
+                  ((totalKeystrokes - totalErrors) / totalKeystrokes) * 100,
+                ),
+              )
+            : 100;
+        return { elapsedSec, wpm, acc };
+      }
+
+      function updateLiveStats() {
+        const { elapsedSec, wpm, acc } = getMetrics();
+        statWpm.textContent = wpm;
+        statAcc.textContent = `${acc}%`;
+        statTime.textContent = formatTime(elapsedSec);
+        statErrors.textContent = totalErrors;
+      }
+
+      function handleKeyDown(e) {
+        // Ignore if any modal is open
+        if (
+          !lessonModal.classList.contains("hidden") ||
+          !resultsModal.classList.contains("hidden") ||
+          !confirmResetModal.classList.contains("hidden")
+        ) {
+          return;
+        }
+
+        if (isLessonFinished) return;
+
+        // Ignore modifier-only keys
+        if (
+          [
+            "Shift",
+            "Control",
+            "Alt",
+            "Meta",
+            "CapsLock",
+            "Tab",
+            "Escape",
+          ].includes(e.key)
+        ) {
+          return;
+        }
+
+        // Prevent spacebar scrolling
+        if (e.key === " ") {
+          e.preventDefault();
+        }
+
+        const lesson = ALL_LESSONS[currentLessonIndex];
+
+        // Handle Backspace
+        if (e.key === "Backspace") {
+          e.preventDefault();
+          if (charIndex > 0) {
+            charIndex--;
+            typedHistory.pop();
+            renderText();
+            updateProgressBar();
+            updateKeyboardHighlight();
+            flashKey("Backspace", true);
+          }
+          return;
+        }
+
+        // Only accept single printable characters
+        if (e.key.length !== 1) return;
+
+        if (!startTime) startTimer();
+
+        const expected = lesson.text[charIndex];
+        const isCorrect = e.key === expected;
+
+        totalKeystrokes++;
+        if (!isCorrect) totalErrors++;
+
+        typedHistory.push(isCorrect);
+        charIndex++;
+
+        flashKey(e.key, isCorrect);
+        renderText();
+        updateProgressBar();
+        updateLiveStats();
+        updateKeyboardHighlight();
+
+        // Check completion
+        if (charIndex >= lesson.text.length) {
+          finishLesson();
+        }
+      }
+
+      function updateProgressBar() {
+        const total = ALL_LESSONS[currentLessonIndex].text.length;
+        const pct = Math.min(100, (charIndex / total) * 100);
+        progressBar.style.width = `${pct}%`;
+        lessonProgressText.textContent = `${charIndex} / ${total}`;
+      }
+
+      /**
+       * 8. COMPLETION, STARS & PERSISTENCE
+       */
+      function calculateStars(acc, wpm) {
+        if (acc >= 98 && wpm >= 25) return 3;
+        if (acc >= 95) return 2;
+        if (acc >= 85) return 1;
+        return 1;
+      }
+
+      function finishLesson() {
+        isLessonFinished = true;
+        stopTimer();
+
+        const lesson = ALL_LESSONS[currentLessonIndex];
+        const { elapsedSec, wpm, acc } = getMetrics();
+        const stars = calculateStars(acc, wpm);
+
+        // Save best stats
+        const prev = progress[lesson.id] || {};
+        progress[lesson.id] = {
+          completed: true,
+          stars: Math.max(prev.stars || 0, stars),
+          bestWpm: Math.max(prev.bestWpm || 0, wpm),
+          bestAcc: Math.max(prev.bestAcc || 0, acc),
+        };
+        saveProgress();
+
+        // Populate Results Modal
+        document.getElementById("resultLessonTitle").textContent = lesson.title;
+        document.getElementById("resWpm").textContent = `${wpm} WPM`;
+        document.getElementById("resAcc").textContent = `${acc}%`;
+        document.getElementById("resErrors").textContent = totalErrors;
+        document.getElementById("resTime").textContent = formatTime(elapsedSec);
+
+        const starsContainer = document.getElementById("resultStars");
+        starsContainer.innerHTML = [1, 2, 3]
+          .map(
+            (n) => `
+        <svg class="w-10 h-10 ${n <= stars ? "text-amber-400 drop-shadow-sm" : "text-slate-200 dark:text-slate-700"}" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z" />
+        </svg>
+      `,
+          )
+          .join("");
+
+        const nextBtn = document.getElementById("nextLessonBtn");
+        if (currentLessonIndex < ALL_LESSONS.length - 1) {
+          nextBtn.textContent = "Next Lesson →";
+          nextBtn.disabled = false;
+          nextBtn.classList.remove("opacity-50", "cursor-not-allowed");
+        } else {
+          nextBtn.textContent = "All Done! 🎉";
+        }
+
+        resultsModal.classList.remove("hidden");
+        resultsModal.classList.add("flex");
+      }
+
+      /**
+       * 9. LESSON MAP MODAL
+       */
+      function openLessonMap() {
+        const completedCount = ALL_LESSONS.filter(
+          (l) => progress[l.id]?.completed,
+        ).length;
+        overallProgressSummary.textContent = `${completedCount} of ${ALL_LESSONS.length} lessons completed`;
+
+        lessonMapContent.innerHTML = CURRICULUM.map(
+          (unitObj) => `
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">${unitObj.unit}</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            ${unitObj.lessons
+              .map((lesson) => {
+                const idx = ALL_LESSONS.findIndex((l) => l.id === lesson.id);
+                const stats = progress[lesson.id];
+                const isCompleted = !!stats?.completed;
+                const isCurrent = idx === currentLessonIndex;
+
+                const starsHtml = [1, 2, 3]
+                  .map(
+                    (n) => `
+                <svg class="w-4 h-4 ${isCompleted && n <= (stats.stars || 0) ? "text-amber-400" : "text-slate-200 dark:text-slate-700"}" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z" />
+                </svg>
+              `,
+                  )
+                  .join("");
+
+                return `
+                <button
+                  onclick="selectLessonFromMap(${idx})"
+                  class="text-left p-4 rounded-xl border transition-all ${
+                    isCurrent
+                      ? "border-blue-500 bg-blue-50/70 dark:bg-blue-950/30 ring-2 ring-blue-500/20"
+                      : "border-slate-200 dark:border-slate-800 hover:border-blue-400 dark:hover:border-blue-600 bg-white dark:bg-slate-900"
+                  }"
+                >
+                  <div class="flex items-start justify-between gap-2 mb-2">
+                    <span class="text-xs font-semibold px-2 py-0.5 rounded-full ${
+                      isCompleted
+                        ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
+                        : isCurrent
+                          ? "bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300"
+                          : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400"
+                    }">
+                      ${isCompleted ? "Completed" : isCurrent ? "Current" : "Unlocked"}
+                    </span>
+                    <div class="flex items-center gap-0.5">${starsHtml}</div>
+                  </div>
+                  <p class="font-semibold text-sm text-slate-800 dark:text-slate-100 mb-1.5">${lesson.title}</p>
+                  <p class="text-[11px] font-mono text-slate-400">
+                    ${isCompleted ? `Best: ${stats.bestWpm} WPM • ${stats.bestAcc}%` : "Click to practice"}
+                  </p>
+                </button>
+              `;
+              })
+              .join("")}
+          </div>
+        </div>
+      `,
+        ).join("");
+
+        lessonModal.classList.remove("hidden");
+        lessonModal.classList.add("flex");
+      }
+
+      function closeLessonMap() {
+        lessonModal.classList.add("hidden");
+        lessonModal.classList.remove("flex");
+        typingCard.focus();
+      }
+
+      window.selectLessonFromMap = function (idx) {
+        closeLessonMap();
+        loadLesson(idx);
+      };
+
+      /**
+       * 10. EVENT BINDINGS
+       */
+      function bindEvents() {
+        window.addEventListener("keydown", handleKeyDown);
+
+        typingCard.addEventListener("click", () => typingCard.focus());
+
+        document
+          .getElementById("restartBtn")
+          .addEventListener("click", () => loadLesson(currentLessonIndex));
+
+        document
+          .getElementById("themeToggleBtn")
+          .addEventListener("click", () => {
+            const isDark = document.documentElement.classList.toggle("dark");
+            localStorage.setItem(THEME_KEY, isDark ? "dark" : "light");
+          });
+
+        document
+          .getElementById("openLessonsBtn")
+          .addEventListener("click", openLessonMap);
+        document
+          .getElementById("closeLessonsBtn")
+          .addEventListener("click", closeLessonMap);
+
+        lessonModal.addEventListener("click", (e) => {
+          if (e.target === lessonModal) closeLessonMap();
+        });
+
+        document
+          .getElementById("resetProgressBtn")
+          .addEventListener("click", () => {
+            confirmResetModal.classList.remove("hidden");
+            confirmResetModal.classList.add("flex");
+          });
+
+        document
+          .getElementById("cancelResetBtn")
+          .addEventListener("click", () => {
+            confirmResetModal.classList.add("hidden");
+            confirmResetModal.classList.remove("flex");
+          });
+
+        document
+          .getElementById("confirmResetBtn")
+          .addEventListener("click", () => {
+            progress = {};
+            saveProgress();
+            confirmResetModal.classList.add("hidden");
+            confirmResetModal.classList.remove("flex");
+            openLessonMap();
+            loadLesson(0);
+          });
+
+        document
+          .getElementById("retryLessonBtn")
+          .addEventListener("click", () => {
+            resultsModal.classList.add("hidden");
+            resultsModal.classList.remove("flex");
+            loadLesson(currentLessonIndex);
+          });
+
+        document
+          .getElementById("nextLessonBtn")
+          .addEventListener("click", () => {
+            resultsModal.classList.add("hidden");
+            resultsModal.classList.remove("flex");
+            if (currentLessonIndex < ALL_LESSONS.length - 1) {
+              loadLesson(currentLessonIndex + 1);
+            } else {
+              loadLesson(0);
+            }
+          });
+      }
+
+      // Boot App
+      init();
+    </script>
+  </body>
+</html>
